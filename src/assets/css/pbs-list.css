@@ -40,7 +40,7 @@
 
 .pbs-panel-content {
   background: transparent;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -362,11 +362,18 @@
   line-height: 2;
   font-size: 14px;
   color: var(--text-primary);
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sand) transparent;
 }
+.pbs-bible-content::-webkit-scrollbar { width: 5px; }
+.pbs-bible-content::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 4px; }
 
 /* ── Content panel: card structure (설교/QT 포맷) ── */
-.pbs-content-body { padding: 0; display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.pbs-content-body { padding: 0; display: flex; flex: 1; flex-direction: column; min-height: 0; height: auto; }
 
 .pbs-title-card {
   flex-shrink: 0;
@@ -419,6 +426,7 @@
 /* ── Section card (영역별 페이징) ── */
 .pbs-page-card {
   flex: 1;
+  height: 100%;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -436,7 +444,7 @@
   display: flex;
   flex-direction: column;
   padding: 16px 18px 18px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .pbs-section-header {
@@ -581,7 +589,7 @@
   .pbs-bible-select-row { flex-wrap: wrap; padding: 8px 12px; }
   .pbs-bible-select-row select { font-size: 11px; padding: 6px 4px; }
   .pbs-bible-num-select { min-width: 34px; max-width: 42px; }
-  .pbs-panel-content { overflow-y: visible; }
+  .pbs-panel-content { overflow: hidden; min-height: 0; }
 }
 
 /* 배포된 페이지: 수정 버튼 */
@@ -604,13 +612,22 @@
   color: var(--text-primary);
 }
 
-/* PBS 에디터: 내부 고정 높이(600px)/이중 스크롤 제거
-   → 패널(.pbs-page-editor-body) 하나만 스크롤되어 이미지 하단까지 도달 */
+/* PBS 에디터는 패널 높이에 맞추고, 본문이 넘칠 때 에디터 안에서 스크롤 */
 .pbs-page-editor-body { overscroll-behavior: contain; }
-.pbs-page-editor-body .tiptap-editor { overflow: visible; }
-.pbs-page-editor-body .tiptap-content {
-  max-height: none;
-  min-height: 240px;
-  overflow: visible;
+.pbs-page-editor-body .tiptap-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
-.pbs-page-editor-body .tiptap-content .tiptap { min-height: 240px; }
+.pbs-page-editor-body .tiptap-toolbar { flex: 0 0 auto; }
+.pbs-page-editor-body .tiptap-content {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pbs-page-editor-body .tiptap-content .tiptap { min-height: 100%; }
