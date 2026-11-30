@@ -52,9 +52,23 @@
                 :key="child.menuId"
                 :to="child.menuUrl"
                 class="nav-sub-item"
-                :class="{ active: route.path === child.menuUrl }"
+                :class="{ active: route.path === child.menuUrl, 'has-icon': child.icon }"
                 @click="close"
-              >{{ child.menuName }}</RouterLink>
+              >
+                <img
+                  v-if="child.icon && isImageIcon(child.icon) && !failedIconIds.has(child.menuId)"
+                  :src="child.icon"
+                  alt=""
+                  class="nav-sub-icon-img"
+                  @error="handleIconError(child.menuId)"
+                />
+                <span v-else-if="child.icon && !isImageIcon(child.icon)" class="nav-sub-icon-emoji" aria-hidden="true">{{ child.icon }}</span>
+                <svg v-else-if="child.icon" class="nav-sub-icon-fallback" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 8v4m0 4h.01" />
+                </svg>
+                <span class="nav-sub-label">{{ child.menuName }}</span>
+              </RouterLink>
             </div>
           </div>
           <!-- 1Depth without children → direct link -->
@@ -141,6 +155,7 @@
           <RouterLink to="/system/menus" class="nav-sub-item" :class="{ active: route.path === '/system/menus' }" @click="close">메뉴</RouterLink>
           <RouterLink to="/system/permissions" class="nav-sub-item" :class="{ active: route.path === '/system/permissions' }" @click="close">권한</RouterLink>
           <RouterLink to="/system/common-codes" class="nav-sub-item" :class="{ active: route.path === '/system/common-codes' }" @click="close">공통코드</RouterLink>
+          <RouterLink to="/system/batch-monitor" class="nav-sub-item" :class="{ active: route.path === '/system/batch-monitor' }" @click="close">배치 모니터링</RouterLink>
         </div>
       </div>
     </nav>
@@ -277,8 +292,29 @@ const menuSections = computed(() => {
       ...m,
       children: m.children?.filter((c) => c.useYn && c.displayYn && isMenuAllowed(c.menuUrl)),
     }))
-  const mainItems = filtered.filter((m) => m.menuCode !== 'SYSTEM')
-  const systemItems = filtered.filter((m) => m.menuCode === 'SYSTEM')
+  const isSystemMenu = (menu: MenuItem) => menu.menuCode?.toUpperCase() === 'SYSTEM' || menu.menuUrl === '/system'
+  const mainItems = filtered.filter((m) => !isSystemMenu(m))
+  const systemItems = filtered.filter(isSystemMenu)
+
+  // Local development fallback while the database menu migration is pending.
+  if (import.meta.env.DEV && user.value?.roleGroup === 'SYS_ADMIN') {
+    const systemMenu = systemItems.find(isSystemMenu)
+    if (systemMenu && !systemMenu.children?.some((child) => child.menuCode === 'QT_BATCH_MONITOR')) {
+      systemMenu.children = [...(systemMenu.children || []), {
+        menuId: -99000,
+        parentId: systemMenu.menuId,
+        parentName: systemMenu.menuName,
+        menuName: '배치 모니터링',
+        menuCode: 'QT_BATCH_MONITOR',
+        menuUrl: '/system/batch-monitor',
+        depth: 2,
+        sortOrder: 999,
+        icon: '📊',
+        useYn: true,
+        displayYn: true,
+      }]
+    }
+  }
   const sections: { label: string; items: MenuItem[] }[] = []
   if (mainItems.length > 0) sections.push({ label: '메인 메뉴', items: mainItems })
   if (systemItems.length > 0) sections.push({ label: '관리', items: systemItems })
@@ -321,6 +357,12 @@ watch(
 )
 
 onMounted(() => {
+  if (import.meta.env.DEV && route.query.preview === 'true') {
+    loading.value = false
+    menus.value = []
+    fallbackOpen.value = true
+    return
+  }
   fetchMenus()
 })
 </script>

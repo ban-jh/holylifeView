@@ -195,3 +195,10 @@ export const permissionApi = {
   getByRole: (roleId: number) => api.get(`/permissions/role/${roleId}/menus`),
   updateByRole: (roleId: number, data: any) => api.put(`/permissions/role/${roleId}`, data),
 }
+
+// QT batch monitoring and manual execution
+export const qtBatchApi = {
+  getMonitor: (date: string) => api.get('/qt/batch/monitor', { params: { date } }),
+  run: (source: 'duranno' | 'sum' | 'all', date: string) =>
+    api.post('/qt/crawl', null, { params: { source, date }, timeout: 120000 }),
+}
