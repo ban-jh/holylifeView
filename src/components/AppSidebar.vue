@@ -28,7 +28,14 @@
               @click="toggleMenuOpen(menu.menuId)"
               :data-tooltip="menu.menuName"
             >
-              <img v-if="menu.icon" :src="menu.icon" alt="icon" class="nav-link-icon-img" />
+              <img
+                v-if="menu.icon && isImageIcon(menu.icon) && !failedIconIds.has(menu.menuId)"
+                :src="menu.icon"
+                alt=""
+                class="nav-link-icon-img"
+                @error="handleIconError(menu.menuId)"
+              />
+              <span v-else-if="menu.icon && !isImageIcon(menu.icon)" class="nav-link-icon-emoji" aria-hidden="true">{{ menu.icon }}</span>
               <svg v-else viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14" />
@@ -59,7 +66,14 @@
             :data-tooltip="menu.menuName"
             @click="close"
           >
-            <img v-if="menu.icon" :src="menu.icon" alt="icon" class="nav-link-icon-img" />
+            <img
+              v-if="menu.icon && isImageIcon(menu.icon) && !failedIconIds.has(menu.menuId)"
+              :src="menu.icon"
+              alt=""
+              class="nav-link-icon-img"
+              @error="handleIconError(menu.menuId)"
+            />
+            <span v-else-if="menu.icon && !isImageIcon(menu.icon)" class="nav-link-icon-emoji" aria-hidden="true">{{ menu.icon }}</span>
             <svg v-else viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 6v6l4 2" />
@@ -197,7 +211,19 @@ interface MenuItem {
 const menus = ref<MenuItem[]>([])
 const loading = ref(true)
 const openMenus = reactive<Record<number, boolean>>({})
+const failedIconIds = reactive(new Set<number>())
 const fallbackOpen = ref(false)
+
+function isImageIcon(icon: string | null): boolean {
+  if (!icon) return false
+  const value = icon.trim()
+  return /^(https?:\/\/|blob:|data:image\/|\/|\.\/|\.\.\/)/i.test(value)
+    || /\.(svg|png|jpe?g|gif|webp)(?:[?#].*)?$/i.test(value)
+}
+
+function handleIconError(menuId: number) {
+  failedIconIds.add(menuId)
+}
 
 function isRouteActive(prefix: string): boolean {
   return route.path === prefix || route.path.startsWith(prefix + '/')

@@ -130,6 +130,17 @@
   object-fit: contain;
 }
 
+.nav-link-icon-emoji {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  line-height: 1;
+}
+
 .nav-link-label {
   flex: 1;
   font-size: 13.5px;
