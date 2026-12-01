@@ -281,7 +281,6 @@ async function loadQtByDate(dateStr: string) {
       crawledQt.value = data
       form.title = data.title || ''
       form.bibleRef = data.bibleRef || ''
-      form.content = data.prayer || ''
       // bibleRef 파싱하여 DB에서 3개 버전 조회
       if (data.bibleRef) {
         await parseBibleRefAndFetch(data.bibleRef)

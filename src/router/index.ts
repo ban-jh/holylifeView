@@ -38,11 +38,12 @@ const router = createRouter({
         { path: 'mypage', name: 'mypage', component: () => import('@/views/MyPageView.vue') },
         { path: 'notice', name: 'notice', component: { template: '<div class="page-header"><div class="page-title">공지사항</div><div class="page-desc">준비 중입니다.</div></div>' } },
         // System routes
-        { path: 'system/users', name: 'systemUsers', component: () => import('@/views/system/UserListView.vue') },
+        { path: 'system/users', alias: '/users', name: 'systemUsers', component: () => import('@/views/system/UserListView.vue') },
         { path: 'system/users/new', name: 'userCreate', component: () => import('@/views/system/UserCreateView.vue') },
-        { path: 'system/menus', name: 'systemMenus', component: () => import('@/views/system/MenuListView.vue') },
-        { path: 'system/permissions', name: 'systemPermissions', component: () => import('@/views/system/PermissionListView.vue') },
-        { path: 'system/common-codes', name: 'systemCommonCodes', component: () => import('@/views/system/CommonCodeView.vue') },
+        { path: 'system/menus', alias: '/menus', name: 'systemMenus', component: () => import('@/views/system/MenuListView.vue') },
+        { path: 'system/permissions', alias: '/roles', name: 'systemPermissions', component: () => import('@/views/system/PermissionListView.vue') },
+        { path: 'system/common-codes', alias: '/codes', name: 'systemCommonCodes', component: () => import('@/views/system/CommonCodeView.vue') },
+        { path: 'system/batch-monitor', name: 'systemBatchMonitor', component: () => import('@/views/system/BatchMonitorView.vue') },
       ],
     },
   ],
@@ -51,6 +52,12 @@ const router = createRouter({
 import { useAuth } from '@/composables/useAuth'
 
 router.beforeEach((to, from, next) => {
+  // Local-only visual preview. This bypass is removed from production builds by the DEV check.
+  if (import.meta.env.DEV && to.path === '/system/batch-monitor' && to.query.preview === 'true') {
+    next()
+    return
+  }
+
   const { isSessionValid, isMenuAllowed } = useAuth()
 
   // Public routes: /login, /signup

@@ -49,8 +49,49 @@
     gap: 20px;
   }
   .middle-card {
-    min-height: 300px;
+    height: min(560px, max(180px, calc(100dvh - 420px)));
+    min-height: 0;
   }
+}
+
+/* 말씀과 내용은 같은 카드 높이를 사용하고, 내부 내용만 넘칠 때 스크롤 */
+.middle-card {
+  min-height: 0;
+  overflow: hidden;
+}
+.middle-header {
+  flex: 0 0 auto;
+}
+.bible-content,
+.content-editor {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.content-editor {
+  overflow: hidden;
+}
+.content-editor .tiptap-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.content-editor .tiptap-toolbar {
+  flex: 0 0 auto;
+}
+.content-editor .tiptap-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.content-editor .tiptap-content .tiptap {
+  min-height: 100%;
 }
 
 /* 태블릿: 제목/날짜 1:1 두 칸 유지, 간격 축소 */
@@ -81,6 +122,7 @@
     grid-template-columns: 1fr !important;
   }
   .middle-card {
-    min-height: 220px;
+    height: min(460px, max(180px, calc(100dvh - 320px)));
+    min-height: 0;
   }
 }

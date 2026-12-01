@@ -184,6 +184,8 @@ export function useAuth() {
     }
     // 대시보드, 마이페이지, 공지사항은 항상 허용
     if (menuUrl === '/dashboard' || menuUrl === '/mypage' || menuUrl === '/notice') return true
+    // Local development fallback until the batch menu migration is applied.
+    if (import.meta.env.DEV && menuUrl === '/system/batch-monitor' && user.value?.roleGroup === 'SYS_ADMIN') return true
     // /system/users/new 은 /system/users 의 하위 경로로 처리
     return checkMenu(allowedMenus.value)
   }

@@ -21,8 +21,8 @@
     <div class="header-actions">
       <div class="user-menu-wrapper" ref="userMenuRef">
         <div class="header-user" @click="toggleUserMenu">
-          <div class="header-avatar">박</div>
-          <span class="header-username">박성민 관리자</span>
+          <div class="header-avatar">{{ avatarLetter }}</div>
+          <span class="header-username">{{ displayName }}</span>
           <svg class="chevron" :class="{ open: showUserMenu }" viewBox="0 0 24 24">
             <polyline points="6 9 12 15 18 9" />
           </svg>
@@ -31,9 +31,9 @@
         <Transition name="dropdown">
           <div v-if="showUserMenu" class="user-dropdown">
             <div class="dropdown-header">
-              <div class="dropdown-avatar">박</div>
+              <div class="dropdown-avatar">{{ avatarLetter }}</div>
               <div>
-                <div class="dropdown-name">박성민 관리자</div>
+                <div class="dropdown-name">{{ displayName }}</div>
                 <div class="dropdown-role">Super Admin</div>
               </div>
             </div>
@@ -55,8 +55,9 @@
 
 <script setup lang="ts">
 import '@/assets/css/app-header.css'
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
 
 const props = defineProps<{
   collapsed?: boolean
@@ -68,8 +69,11 @@ const emit = defineEmits<{
 }>()
 
 const router = useRouter()
+const { user } = useAuth()
 const showUserMenu = ref(false)
 const userMenuRef = ref<HTMLElement | null>(null)
+const displayName = computed(() => user.value?.nickname?.trim() || user.value?.name?.trim() || '사용자')
+const avatarLetter = computed(() => displayName.value.charAt(0) || '사')
 
 function toggleUserMenu() {
   showUserMenu.value = !showUserMenu.value
