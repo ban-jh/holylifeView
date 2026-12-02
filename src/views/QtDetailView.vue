@@ -207,7 +207,11 @@ const bibleVerses = computed(() => bibleCache.value[bibleTab.value] || [])
 
 const bibleTextHtml = computed(() => {
   if (bibleVerses.value.length === 0) return ''
-  return bibleVerses.value.map(v => `<span class="verse-number">${v.verse}</span> ${v.content}`).join('<br>\n')
+  const isCrossChapterRange = form.chapterTo && form.chapterTo !== form.chapterFrom
+  return bibleVerses.value.map(v => {
+    const verseLabel = isCrossChapterRange ? `${v.chapter}:${v.verse}` : v.verse
+    return `<span class="verse-number">${verseLabel}</span> ${v.content}`
+  }).join('<br>\n')
 })
 
 function formatCrawledBible(text: string): string {
@@ -234,14 +238,16 @@ function onChapterToChange() { bibleCache.value={gae:[],sae:[],niv:[]} }
 async function fetchBibleText() {
   if (!form.bibleBook || !form.chapterFrom) { bibleCache.value={gae:[],sae:[],niv:[]}; return }
   const chapter = Number(form.chapterFrom)
+  const chapterToValue = form.chapterTo ? Number(form.chapterTo) : undefined
+  const chapterTo = chapterToValue !== chapter ? chapterToValue : undefined
   const verseFrom = form.verseFrom ? Number(form.verseFrom) : undefined
   const verseTo = form.verseTo ? Number(form.verseTo) : undefined
   bibleLoading.value = true
   try {
     const [gaeRes, saeRes, nivRes] = await Promise.all([
-      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, verseTo, 2),
-      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, verseTo, 3),
-      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, verseTo, 6),
+      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, chapterTo, verseTo, 2),
+      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, chapterTo, verseTo, 3),
+      bibleApi.getVerses(form.bibleBook, chapter, verseFrom, chapterTo, verseTo, 6),
     ])
     bibleCache.value = { gae: gaeRes.data||[], sae: saeRes.data||[], niv: nivRes.data||[] }
   } catch (e) { console.error('성경 조회 실패:', e); bibleCache.value={gae:[],sae:[],niv:[]} }
@@ -292,35 +298,36 @@ async function loadQtByDate(dateStr: string) {
 
 // bibleRef 파싱 후 DB에서 3개 버전 조회
 async function parseBibleRefAndFetch(bibleRef: string) {
-  // "사사기(Judges) 16:15 - 16:31" 형태
-  let match = bibleRef.match(/^(.+?)\s*\(.+?\)\s+(\d+):(\d+)\s*-\s*(\d+):(\d+)/)
-  if (match) {
-    const code = bookNameToCode[match[1].trim()]
-    if (code) { await setBibleSelection(code, match[2], match[3], match[4], match[5]); return }
+  const normalizedRef = bibleRef
+    .replace(/^(?:본문|성경\s*구절|말씀)\s*[:：]\s*/, '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/[–—−~∼～〜]/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  // "고린도후서 6:14 - 7:1", "고린도후서 6:14~17", "요한복음 3:16"
+  const colonRef = normalizedRef.match(/^(.+?)\s+(\d+)\s*:\s*(\d+)(?:\s*-\s*(?:(\d+)\s*:\s*)?(\d+))?$/)
+  if (colonRef) {
+    const code = bookNameToCode[colonRef[1].trim()]
+    if (!code) return
+
+    const chapterFrom = colonRef[2]
+    const chapterTo = colonRef[4] || (colonRef[5] ? chapterFrom : '')
+    const verseTo = colonRef[5] || ''
+    await setBibleSelection(code, chapterFrom, colonRef[3], chapterTo, verseTo)
+    return
   }
-  // "사사기 16:15-31" 형태
-  match = bibleRef.match(/^(.+?)\s+(\d+):(\d+)\s*-\s*(\d+)/)
-  if (match) {
-    const code = bookNameToCode[match[1].trim()]
-    if (code) { await setBibleSelection(code, match[2], match[3], match[2], match[4]); return }
-  }
-  // "역대상 17 : 1~15" 형태
-  match = bibleRef.match(/^(.+?)\s+(\d+)\s*:\s*(\d+)~(\d+)/)
-  if (match) {
-    const code = bookNameToCode[match[1].trim()]
-    if (code) { await setBibleSelection(code, match[2], match[3], match[2], match[4]); return }
-  }
-  // "역대상 18 : 9~17" 형태 (공백 변형)
-  match = bibleRef.match(/^(.+?)\s+(\d+)\s*:\s*(\d+)\s*~\s*(\d+)/)
-  if (match) {
-    const code = bookNameToCode[match[1].trim()]
-    if (code) { await setBibleSelection(code, match[2], match[3], match[2], match[4]); return }
-  }
-  // "요한복음 3:16" 형태
-  match = bibleRef.match(/^(.+?)\s+(\d+):(\d+)$/)
-  if (match) {
-    const code = bookNameToCode[match[1].trim()]
-    if (code) { await setBibleSelection(code, match[2], match[3], '', ''); return }
+
+  // "고린도후서 6장 14절 - 7장 1절" 형태도 지원
+  const koreanRef = normalizedRef.match(/^(.+?)\s+(\d+)\s*장\s*(\d+)\s*절(?:\s*-\s*(?:(\d+)\s*장\s*)?(\d+)\s*절)?$/)
+  if (koreanRef) {
+    const code = bookNameToCode[koreanRef[1].trim()]
+    if (!code) return
+
+    const chapterFrom = koreanRef[2]
+    const chapterTo = koreanRef[4] || (koreanRef[5] ? chapterFrom : '')
+    const verseTo = koreanRef[5] || ''
+    await setBibleSelection(code, chapterFrom, koreanRef[3], chapterTo, verseTo)
   }
 }
 
