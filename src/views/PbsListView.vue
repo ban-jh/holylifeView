@@ -210,8 +210,8 @@
             <label class="pbs-bible-num-label">절</label>
           </div>
           <div class="pbs-bible-tabs">
-            <button class="pbs-bible-tab" :class="{ active: bibleTab === 'sae' }" @click="bibleTab = 'sae'">새번역</button>
             <button class="pbs-bible-tab" :class="{ active: bibleTab === 'gae' }" @click="bibleTab = 'gae'">개역개정</button>
+            <button class="pbs-bible-tab" :class="{ active: bibleTab === 'sae' }" @click="bibleTab = 'sae'">새번역</button>
             <button class="pbs-bible-tab" :class="{ active: bibleTab === 'niv' }" @click="bibleTab = 'niv'">NIV</button>
           </div>
           <div class="pbs-bible-content">
@@ -370,7 +370,7 @@ const bible = reactive({
   chapterTo: '' as string | number,
   verseTo: '' as string | number,
 })
-const bibleTab = ref<'gae' | 'sae' | 'niv'>('sae')
+const bibleTab = ref<'gae' | 'sae' | 'niv'>('gae')
 const bibleLoading = ref(false)
 const bibleCache = ref<{ gae: any[]; sae: any[]; niv: any[] }>({ gae: [], sae: [], niv: [] })
 const allBooks = ref<BookInfo[]>([])
@@ -654,7 +654,7 @@ async function handleCreatePage() {
     verseList.value = []
     verseListTo.value = []
     bibleCache.value = { gae: [], sae: [], niv: [] }
-    bibleTab.value = 'sae'
+    bibleTab.value = 'gae'
     await fetchFolders()
     // Expand the folder
     expandedFolders.value.add(targetFolderId)
