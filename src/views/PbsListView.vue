@@ -211,7 +211,7 @@
           </div>
           <div class="pbs-bible-tabs">
             <button class="pbs-bible-tab" :class="{ active: bibleTab === 'gae' }" @click="bibleTab = 'gae'">개역개정</button>
-            <button class="pbs-bible-tab" :class="{ active: bibleTab === 'sae' }" @click="bibleTab = 'sae'">새번역</button>
+            <button class="pbs-bible-tab" :class="{ active: bibleTab === 'sae' }" @click="bibleTab = 'sae'">표준새번역</button>
             <button class="pbs-bible-tab" :class="{ active: bibleTab === 'niv' }" @click="bibleTab = 'niv'">NIV</button>
           </div>
           <div class="pbs-bible-content">
@@ -396,7 +396,7 @@ const bookMaxChapters: Record<string, number> = {
   '3John': 1, 'Jude': 1, 'Rev': 22,
 }
 
-// Version IDs: 개역개정=2, 새번역=3, NIV=6
+// Version IDs: 개역개정=2, 표준새번역=3, NIV=6
 const versionIds: Record<string, number> = { gae: 2, sae: 3, niv: 6 }
 
 // ── Computed ──

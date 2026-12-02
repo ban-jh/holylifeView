@@ -65,7 +65,7 @@
           <label>말씀 (성경 번역)</label>
           <select v-model="settings.bibleVersion">
             <option value="gae">개역개정</option>
-            <option value="sae">새번역</option>
+            <option value="sae">표준새번역</option>
             <option value="niv">NIV (English)</option>
           </select>
         </div>

@@ -74,7 +74,7 @@
         <!-- 항상 3개 탭 표시 -->
         <div class="tabs">
           <button class="tab" :class="{ active: bibleTab === 'gae' }" @click="changeBibleTab('gae')">개역개정</button>
-          <button class="tab" :class="{ active: bibleTab === 'sae' }" @click="changeBibleTab('sae')">새번역</button>
+          <button class="tab" :class="{ active: bibleTab === 'sae' }" @click="changeBibleTab('sae')">표준새번역</button>
           <button class="tab" :class="{ active: bibleTab === 'niv' }" @click="changeBibleTab('niv')">NIV</button>
         </div>
       </div>

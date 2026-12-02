@@ -86,7 +86,7 @@
         <div class="middle-title">성경 말씀</div>
         <div class="tabs">
           <button class="tab" :class="{ active: bibleTab === 'gae' }" @click="changeBibleTab('gae')">개역개정</button>
-          <button class="tab" :class="{ active: bibleTab === 'sae' }" @click="changeBibleTab('sae')">새번역</button>
+          <button class="tab" :class="{ active: bibleTab === 'sae' }" @click="changeBibleTab('sae')">표준새번역</button>
           <button class="tab" :class="{ active: bibleTab === 'niv' }" @click="changeBibleTab('niv')">NIV</button>
         </div>
       </div>
@@ -281,7 +281,7 @@ async function fetchBibleText() {
 
   bibleLoading.value = true
   try {
-    // 세 버전을 병렬로 조회 (개역개정=2, 새번역=3, NIV=6)
+    // 세 버전을 병렬로 조회 (개역개정=2, 표준새번역=3, NIV=6)
     const [gaeRes, saeRes, nivRes] = await Promise.all([
       bibleApi.getVerses(form.bibleBook, chapterFrom, verseFrom, chapterTo, verseTo, 2),
       bibleApi.getVerses(form.bibleBook, chapterFrom, verseFrom, chapterTo, verseTo, 3),
