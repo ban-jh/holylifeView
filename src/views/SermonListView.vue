@@ -49,7 +49,7 @@
           <tr v-for="(sermon, index) in sermons" :key="sermon.sermonId" @click="goToDetail(sermon.sermonId)" style="cursor: pointer;">
             <td style="text-align: center; color: var(--text-muted)">{{ index + 1 }}</td>
             <td>{{ sermon.sermonDate }}</td>
-            <td><strong style="color: var(--text-primary)">{{ sermon.title }}</strong></td>
+            <td><strong style="color: var(--text-primary)">{{ sermon.title }}</strong><span v-if="sermon.status === 'DRAFT'" class="badge-draft">임시저장</span></td>
             <td>{{ sermon.bibleRef || '-' }}</td>
             <td>{{ sermon.preacher }}</td>
           </tr>
@@ -82,7 +82,7 @@ const router = useRouter()
 
 interface Sermon {
   sermonId: number
-  title: string
+  title: string; status?: string
   sermonDate: string
   preacher: string
   bibleRef: string

@@ -79,7 +79,8 @@
 
   <div class="bottom-buttons">
     <button class="btn btn-cancel" @click="handleCancel">취소</button>
-    <button class="btn btn-save" @click="handleSave">저장하기</button>
+    <button class="btn btn-draft" @click="handleDraft">임시저장</button>
+    <button class="btn btn-save" @click="handleSave()">저장하기</button>
   </div>
 </template>
 
@@ -131,7 +132,7 @@ function onCoverUrlInput() {
   // URL 입력 시 실시간 미리보기 — coverStyle computed가 자동 반응
 }
 
-async function handleSave() {
+async function handleSave(status: 'DRAFT' | 'PUBLISHED' = 'PUBLISHED') {
   try {
     const payload = {
       bookTitle: form.bookTitle,
@@ -142,13 +143,16 @@ async function handleSave() {
       coverUrl: form.coverUrl,
       summary: form.summary,
       impression: form.impression,
+      status,
     }
     const id = route.params.id
     if (id && id !== 'new') { await readingApi.update(Number(id), payload) } else { await readingApi.create(payload) }
-    showToast('독서 노트가 성공적으로 저장되었습니다.')
+    showToast(status === 'DRAFT' ? '임시저장되었습니다.' : '독서 노트가 성공적으로 저장되었습니다.')
     setTimeout(() => router.push('/readings'), 1000)
   } catch (e) { showToast('저장 중 오류가 발생했습니다.') }
 }
+
+function handleDraft() { handleSave('DRAFT') }
 
 function handleCancel() { if (confirm('작성 중인 내용이 초기화됩니다. 계속하시겠습니까?')) { router.push('/readings') } }
 

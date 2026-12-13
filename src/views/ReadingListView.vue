@@ -67,7 +67,7 @@
               </div>
             </td>
             <td>{{ reading.readDate }}</td>
-            <td><strong style="color: var(--text-primary)">{{ reading.bookTitle }}</strong></td>
+            <td><strong style="color: var(--text-primary)">{{ reading.bookTitle }}</strong><span v-if="reading.status === 'DRAFT'" class="badge-draft">임시저장</span></td>
             <td style="color: var(--text-secondary)">{{ reading.author || '-' }}</td>
             <td style="color: var(--text-secondary)">{{ reading.translator || '-' }}</td>
             <td style="text-align: center">
@@ -107,7 +107,7 @@ import Pagination from '@/components/Pagination.vue'
 const router = useRouter()
 
 interface Reading {
-  readingId: number; readDate: string; bookTitle: string; author: string; translator: string; coverImage?: string
+  readingId: number; readDate: string; bookTitle: string; author: string; translator: string; coverImage?: string; status?: string
 }
 
 const readings = ref<Reading[]>([])

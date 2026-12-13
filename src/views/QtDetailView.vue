@@ -98,7 +98,8 @@
   <!-- 하단 버튼 -->
   <div class="bottom-buttons">
     <button class="btn btn-cancel" @click="handleCancel">취소</button>
-    <button class="btn btn-save" @click="handleSave">저장하기</button>
+    <button class="btn btn-draft" @click="handleDraft">임시저장</button>
+    <button class="btn btn-save" @click="handleSave()">저장하기</button>
   </div>
 </template>
 
@@ -342,7 +343,7 @@ async function setBibleSelection(bookCode: string, chFrom: string, vFrom: string
   await fetchBibleText()
 }
 
-async function handleSave() {
+async function handleSave(status: 'DRAFT' | 'PUBLISHED' = 'PUBLISHED') {
   try {
     // bibleText: 현재 탭의 성경 본문 HTML, 없으면 크롤링된 원본
     let bibleTextValue = ''
@@ -360,14 +361,17 @@ async function handleSave() {
       bibleRef: bibleRefValue,
       bibleText: bibleTextValue, content: form.content,
       visibility: form.visibility==='public'?'PUBLIC':'PRIVATE', userId: userId,
+      status,
     }
     const id = route.params.id
     if (id && id !== 'new') await qtApi.update(Number(id), payload)
     else await qtApi.create(payload)
-    showToast('QT가 성공적으로 저장되었습니다.')
+    showToast(status === 'DRAFT' ? '임시저장되었습니다.' : 'QT가 성공적으로 저장되었습니다.')
     setTimeout(() => router.push('/qts'), 1000)
   } catch (e) { showToast('저장 중 오류가 발생했습니다.') }
 }
+
+function handleDraft() { handleSave('DRAFT') }
 
 function handleCancel() { if (confirm('작성 중인 내용이 초기화됩니다. 계속하시겠습니까?')) router.push('/qts') }
 

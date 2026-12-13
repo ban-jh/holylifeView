@@ -108,7 +108,8 @@
   <!-- 하단 버튼 -->
   <div class="bottom-buttons">
     <button class="btn btn-cancel" @click="handleCancel">취소</button>
-    <button class="btn btn-save" @click="handleSave">저장하기</button>
+    <button class="btn btn-draft" @click="handleDraft">임시저장</button>
+    <button class="btn btn-save" @click="handleSave()">저장하기</button>
   </div>
 </template>
 
@@ -346,7 +347,7 @@ function getBibleRefString(): string {
   return `${bookName} ${from}`.trim()
 }
 
-async function handleSave() {
+async function handleSave(status: 'DRAFT' | 'PUBLISHED' = 'PUBLISHED') {
   try {
     const payload = {
       title: form.title,
@@ -354,6 +355,7 @@ async function handleSave() {
       preacher: form.preacher,
       bibleRef: getBibleRefString(),
       content: form.content,
+      status,
     }
     const id = route.params.id
     if (id && id !== 'new') {
@@ -361,12 +363,14 @@ async function handleSave() {
     } else {
       await sermonApi.create(payload)
     }
-    showToast('설교가 성공적으로 저장되었습니다.')
+    showToast(status === 'DRAFT' ? '임시저장되었습니다.' : '설교가 성공적으로 저장되었습니다.')
     setTimeout(() => router.push('/sermons'), 1000)
   } catch (e) {
     showToast('저장 중 오류가 발생했습니다.')
   }
 }
+
+function handleDraft() { handleSave('DRAFT') }
 
 function handleCancel() {
   if (confirm('작성 중인 내용이 초기화됩니다. 계속하시겠습니까?')) {

@@ -55,7 +55,7 @@
           <tr v-for="(qt, index) in qts" :key="qt.qtId" @click="goToDetail(qt.qtId)" style="cursor: pointer;">
             <td style="text-align: center; color: var(--text-muted)">{{ index + 1 }}</td>
             <td>{{ qt.qtDate }}</td>
-            <td><strong style="color: var(--text-primary)">{{ qt.title }}</strong></td>
+            <td><strong style="color: var(--text-primary)">{{ qt.title }}</strong><span v-if="qt.status === 'DRAFT'" class="badge-draft">임시저장</span></td>
             <td style="text-align: center">
               <span class="visibility-badge" :class="(qt.visibility || 'PUBLIC').toLowerCase()">
                 <svg v-if="(qt.visibility || 'PUBLIC').toLowerCase() === 'public'" viewBox="0 0 24 24">
@@ -97,7 +97,7 @@ import Pagination from '@/components/Pagination.vue'
 const router = useRouter()
 
 interface Qt {
-  qtId: number; qtDate: string; title: string; visibility: string
+  qtId: number; qtDate: string; title: string; visibility: string; status?: string
 }
 
 const qts = ref<Qt[]>([])
