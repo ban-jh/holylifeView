@@ -52,7 +52,7 @@
         <div class="form-group"><label>책제목</label><input type="text" v-model="form.bookTitle" placeholder="책 제목을 입력하세요" /></div>
         <div class="form-group"><label>날짜</label><input type="date" v-model="form.date" /></div>
         <div class="form-group"><label>목차</label>
-          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.toc" /></div>
+          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.toc" category="readings" /></div>
         </div>
         <div class="info-grid">
           <div class="form-group"><label>저자</label><input type="text" v-model="form.author" placeholder="저자를 입력하세요" /></div>
@@ -67,11 +67,11 @@
       <div class="content-editor">
         <div class="editor-section summary">
           <label>요약</label>
-          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.summary" /></div>
+          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.summary" category="readings" /></div>
         </div>
         <div class="editor-section impression">
           <label>느낀점</label>
-          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.impression" /></div>
+          <div class="reading-editor-wrapper"><RichTextEditor v-model="form.impression" category="readings" /></div>
         </div>
       </div>
     </section>

@@ -91,7 +91,7 @@
     <!-- 묵상 내용 -->
     <section class="middle-card">
       <div class="middle-header"><div class="middle-title">내용</div></div>
-      <div class="content-editor"><RichTextEditor v-model="form.content" /></div>
+      <div class="content-editor"><RichTextEditor v-model="form.content" category="qt" /></div>
     </section>
   </div>
 

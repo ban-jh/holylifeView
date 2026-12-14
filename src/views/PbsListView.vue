@@ -276,6 +276,7 @@
                 :model-value="currentPage.content || ''"
                 :editable="editMode"
                 @update:model-value="onEditorUpdate"
+                category="pbs"
               />
             </div>
           </section>

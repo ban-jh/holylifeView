@@ -100,7 +100,7 @@
     <section class="middle-card">
       <div class="middle-header"><div class="middle-title">설교 내용</div></div>
       <div class="content-editor">
-        <RichTextEditor v-model="form.content" />
+        <RichTextEditor v-model="form.content" category="sermons" />
       </div>
     </section>
   </div>
@@ -197,7 +197,7 @@ function onTestamentChange() {
   form.verseFrom = ''
   form.chapterTo = ''
   form.verseTo = ''
-  bibleCache.value = { gae: [], sae: [] }
+  bibleCache.value = { gae: [], sae: [], niv: [] }
 }
 
 const chapterOptions = computed(() => {
@@ -222,7 +222,7 @@ function onBookChange() {
   form.verseFrom = ''
   form.chapterTo = ''
   form.verseTo = ''
-  bibleCache.value = { gae: [], sae: [] }
+  bibleCache.value = { gae: [], sae: [], niv: [] }
 }
 
 function onChapterFromChange() {

@@ -81,9 +81,12 @@ import HandwritingPad from '@/components/HandwritingPad.vue'
 const props = withDefaults(defineProps<{
   modelValue: string
   editable?: boolean
+  /** 업로드 카테고리 (저장 디렉토리: uploads/{category}/yyyy/MM/dd) */
+  category?: string
 }>(), {
   // prop을 전달하지 않는 화면(설교/QT/독서)은 기본 편집 가능
   editable: true,
+  category: 'content',
 })
 
 const emit = defineEmits<{
@@ -119,7 +122,7 @@ async function uploadAndInsertImage(file: File) {
   if (!file || !file.type.startsWith('image/')) return
   try {
     uploadingImage.value = true
-    const res = await fileApi.upload(file, 'pbs')
+    const res = await fileApi.upload(file, props.category)
     const url = res.data?.url
     if (url) {
       editor.value?.chain().focus().setImage({ src: url }).run()
@@ -192,7 +195,7 @@ watch(
   () => props.modelValue,
   (val) => {
     if (editor.value && val !== editor.value.getHTML()) {
-      editor.value.commands.setContent(val || '', false)
+      editor.value.commands.setContent(val || '', { emitUpdate: false })
     }
   }
 )
@@ -216,8 +219,23 @@ function openHandwriting() {
   handwritingPad.value?.open()
 }
 
-function insertHandwriting(dataUrl: string) {
-  editor.value?.chain().focus().setImage({ src: dataUrl }).run()
+async function insertHandwriting(dataUrl: string) {
+  // 손글씨 이미지를 base64 로 본문에 넣으면 content(TEXT) 용량을 초과해 저장이 실패한다.
+  // 서버 업로드 후 URL 만 본문에 삽입한다.
+  try {
+    uploadingImage.value = true
+    const blob = await (await fetch(dataUrl)).blob()
+    const file = new File([blob], `handwriting-${Date.now()}.png`, { type: 'image/png' })
+    const res = await fileApi.upload(file, props.category)
+    const url = res.data?.url
+    if (!url) throw new Error('업로드 URL 없음')
+    editor.value?.chain().focus().setImage({ src: url }).run()
+  } catch (e) {
+    console.error('손글씨 업로드 실패:', e)
+    window.alert('손글씨 이미지 저장에 실패했습니다. 잠시 후 다시 시도해주세요.')
+  } finally {
+    uploadingImage.value = false
+  }
 }
 
 // 글꼴 변경
