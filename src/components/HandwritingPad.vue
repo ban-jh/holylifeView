@@ -88,7 +88,7 @@ const canvasRef = ref<HTMLCanvasElement | null>(null)
 const canvasWrapRef = ref<HTMLDivElement | null>(null)
 const isDrawing = ref(false)
 const currentColor = ref('#000000')
-const currentSize = ref(3)
+const currentSize = ref(2)
 const mode = ref<'pen' | 'eraser'>('pen')
 const canvasHeight = ref(500)
 
@@ -127,9 +127,9 @@ function applyCursor() {
 
 const colors = ['#000000', '#c97d4e', '#e74c3c', '#2980b9', '#27ae60', '#8e44ad']
 const sizes = [
-  { label: '얇음', value: 2 },
-  { label: '보통', value: 4 },
-  { label: '굵게', value: 7 },
+  { label: '얇음', value: 0.5 },
+  { label: '보통', value: 2 },
+  { label: '굵게', value: 5 },
 ]
 
 // 드로잉 히스토리 (undo용)
